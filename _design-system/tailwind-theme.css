@@ -1,0 +1,6 @@
+/* Optional: expose motion tokens as Tailwind v4 utilities
+   (ease-m-out, ease-m-in-out, duration-* stay standard). Import after "tailwindcss". */
+@theme {
+  --ease-m-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-m-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}

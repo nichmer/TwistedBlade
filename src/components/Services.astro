@@ -1,0 +1,37 @@
+---
+import Arrow from './Arrow.astro';
+import Tbd from './Tbd.astro';
+import { services } from '../data/content';
+import { bookingHref, linkAttrs } from '../config/site';
+---
+<section id="services" class="section" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="eyebrow" data-reveal>The Menu</p>
+        <h2 id="services-title" class="display h-section mt-5" data-reveal style="--i:1">Find Your Cut.</h2>
+      </div>
+      <p class="max-w-xs text-mute" data-reveal style="--i:2">Tap any service to book it. <Tbd label="Provisional menu — confirm services, prices & times" /></p>
+    </div>
+
+    <ul class="mt-12 border-t border-line md:mt-16" role="list">
+      {services.map((s, i) => {
+        const href = bookingHref(s.bookingUrl);
+        return (
+          <li data-reveal style={`--i:${i}`}>
+            <a href={href} {...linkAttrs(href)} class="svc-row" data-book>
+              <span class="svc-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="svc-name">{s.name}</span>
+              <span class="svc-go row-span-2 self-center min-[900px]:order-last min-[900px]:row-span-1"><Arrow size={18} /><span class="sr-only">Book</span></span>
+              <span class="col-start-2 text-mute min-[900px]:col-start-auto">{s.description}</span>
+              <span class="col-start-2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm min-[900px]:col-start-auto min-[900px]:mt-0 min-[900px]:flex-col min-[900px]:items-end min-[900px]:gap-1">
+                {s.price ? <span class="text-lg font-semibold tabular-nums text-paper">{s.price}</span> : <Tbd label="Price TBC" />}
+                {s.duration ? <span class="text-mute tabular-nums">{s.duration}</span> : <Tbd label="Time TBC" />}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>

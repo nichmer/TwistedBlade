@@ -1,0 +1,59 @@
+---
+import Logo from './Logo.astro';
+import Tbd from './Tbd.astro';
+import { site, linkAttrs, directionsHref } from '../config/site';
+import { navLinks } from '../config/nav';
+const year = new Date().getFullYear();
+const a = site.address;
+const open = site.hours.filter((h) => h.time);
+---
+<footer class="border-t border-line bg-ink pb-10 pt-14 md:pt-20">
+  <div class="wrap">
+    <div class="grid gap-10 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <a href="#top" class="inline-flex rounded-sm" aria-label="Twisted Blade Barbershop — back to top"><Logo /></a>
+        <p class="mt-5 max-w-xs text-sm text-mute">Haircuts, fades, and beard trims in Arnold, Missouri.</p>
+      </div>
+
+      <nav aria-label="Footer" class="md:col-span-2">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-mute-dim">Explore</h2>
+        <ul class="mt-4 space-y-1" role="list">
+          {navLinks.map((l) => <li><a href={l.href} class="nav-link !h-9">{l.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="text-sm md:col-span-3">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-mute-dim">Find Us</h2>
+        <address class="mt-4 not-italic leading-relaxed text-mute">
+          {a.street ? <span class="block">{a.street}</span> : <Tbd label="Street address" />}
+          <span class="block">{a.city}, {a.region} {a.postalCode ?? ''}</span>
+        </address>
+        <a href={directionsHref()} target="_blank" rel="noopener" class="nav-link !h-10">Get Directions</a>
+        <p class="mt-1">
+          {site.phone ? <a href={`tel:${site.phone.tel}`} class="nav-link !h-10">{site.phone.display}</a> : <Tbd label="Phone number" />}
+        </p>
+      </div>
+
+      <div class="text-sm md:col-span-3">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-mute-dim">Hours</h2>
+        {open.length ? (
+          <ul class="mt-4 space-y-1 text-mute" role="list">
+            {open.map((h) => <li class="flex justify-between gap-4"><span>{h.days}</span><span class="tabular-nums">{h.time}</span></li>)}
+          </ul>
+        ) : (
+          <p class="mt-4"><Tbd label="Hours to be confirmed" /></p>
+        )}
+        {site.socials.length > 0 && (
+          <ul class="mt-6 flex flex-wrap gap-x-5" role="list">
+            {site.socials.map((s) => <li><a href={s.url} {...linkAttrs(s.url)} class="nav-link">{s.label}</a></li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+
+    <div class="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-mute-dim sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} Twisted Blade Barbershop · Arnold, MO</p>
+      {site.privacyPolicyUrl && <a href={site.privacyPolicyUrl} class="nav-link !h-8 !text-xs">Privacy Policy</a>}
+    </div>
+  </div>
+</footer>

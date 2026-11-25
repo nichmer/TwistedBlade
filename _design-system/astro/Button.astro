@@ -1,0 +1,12 @@
+---
+/**
+ * <Button href="…" variant="primary|outline" size="md|lg">Label</Button>
+ * External URLs open in a new tab automatically.
+ */
+import Arrow from './Arrow.astro';
+const { href, variant = 'primary', size = 'md', arrow = variant === 'primary', class: cls = '', ...rest } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+<a href={href} class:list={['m-btn', `m-btn--${variant}`, size === 'lg' && 'm-btn--lg', cls]} {...(external ? { target: '_blank', rel: 'noopener' } : {})} {...rest}>
+  <span><slot /></span>{arrow && <Arrow />}
+</a>

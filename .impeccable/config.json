@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "src/styles/global.css"
+        ],
+        "createdAt": "2026-11-25T22:09:32.418Z",
+        "reason": "Claude triage: max-height transition on review Read More is the smooth expand the brief requires; single click-triggered element, transform cannot reveal clamped text height"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "_design-system/motion/motion.css"
+        ],
+        "createdAt": "2026-11-25T22:19:56.178Z",
+        "reason": "Claude triage: .m-expand max-height is the documented read-more exception (MOTION-SYSTEM.md 4.12); click-triggered, single element"
+      }
+    ]
+  }
+}

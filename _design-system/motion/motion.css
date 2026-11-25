@@ -1,0 +1,246 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   WWD MOTION SYSTEM · motion.css · v1.0
+   Framework-free. Works in plain HTML, Astro, or alongside Tailwind.
+   Pair with motion.js (optional — everything stays usable without it).
+
+   1. Brand hooks   → override these per client (colors only, no motion)
+   2. Motion tokens → the rhythm. Change sparingly; keep across projects.
+   3. Patterns      → each block is independent; delete what you don't use.
+   Full docs: ../MOTION-SYSTEM.md
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@layer motion {
+  /* ── 1. Brand hooks ─────────────────────────────────────────────────── */
+  :root {
+    --m-accent: #c51f35;            /* primary action fill            */
+    --m-accent-hover: #d7263d;      /* hover: one step brighter       */
+    --m-accent-press: #831522;      /* active: one step deeper        */
+    --m-on-accent: #ffffff;         /* label on accent (≥4.5:1)       */
+    --m-fg: #f7f4ef;                /* main text on page surface      */
+    --m-fg-mute: #b8b4b0;           /* secondary text                 */
+    --m-line: #303030;              /* hairlines / dividers           */
+    --m-surface: #090909;           /* page background                */
+    --m-surface-raised: #151515;    /* menus, alternating bands       */
+    --m-focus: var(--m-fg);         /* focus ring color               */
+    --m-header-h: 64px;             /* sticky header height           */
+  }
+  @media (min-width: 768px) { :root { --m-header-h: 76px; } }
+
+  /* ── 2. Motion tokens ───────────────────────────────────────────────── */
+  :root {
+    /* Easing */
+    --m-ease-out: cubic-bezier(0.22, 1, 0.36, 1);     /* arrivals, feedback, reveals */
+    --m-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* drawn lines, travel A→B     */
+
+    /* Duration — feedback is fast, reveals are deliberate */
+    --m-dur-fast: 180ms;      /* hover/press color + lift          */
+    --m-dur-ui: 220ms;        /* underlines, menu, icon morphs     */
+    --m-dur-surface: 260ms;   /* header surface, row name nudge    */
+    --m-dur-panel: 300ms;     /* accordion panels                  */
+    --m-dur-expand: 380ms;    /* read-more height                  */
+    --m-dur-reveal: 520ms;    /* scroll entrances                  */
+    --m-dur-hero: 560ms;      /* hero text rise                    */
+    --m-dur-image: 600ms;     /* image hover zoom                  */
+    --m-dur-draw: 900ms;      /* progress / connector lines        */
+    --m-dur-hero-img: 1100ms; /* hero image settle                 */
+
+    /* Distance */
+    --m-rise: 16px;           /* entrance travel (12–20px range)   */
+    --m-lift: -2px;           /* button hover lift                 */
+    --m-zoom: 1.03;           /* image hover / hero settle scale   */
+
+    /* Stagger */
+    --m-stagger: 70ms;        /* scroll groups                     */
+    --m-seq-step: 80ms;       /* hero load sequence                */
+    --m-seq-offset: 60ms;     /* first hero item delay             */
+  }
+
+  /* ── 3a. Global behavior ────────────────────────────────────────────── */
+  html { scroll-padding-top: calc(var(--m-header-h) + 8px); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  :root { interpolate-size: allow-keywords; }
+
+  :focus-visible { outline: 2px solid var(--m-focus); outline-offset: 3px; border-radius: 2px; }
+
+  .m-skip {
+    position: absolute; left: 12px; top: -60px; z-index: 100;
+    padding: 12px 16px; background: var(--m-fg); color: var(--m-surface); font-weight: 600;
+    transition: top var(--m-dur-fast) var(--m-ease-out);
+  }
+  .m-skip:focus { top: 12px; }
+
+  /* ── 3b. Load sequence (hero) — pure CSS, no JS dependency ──────────── */
+  @keyframes m-settle { from { opacity: 0; transform: scale(var(--m-zoom)); } to { opacity: 1; transform: scale(1); } }
+  @keyframes m-rise { from { opacity: 0; transform: translateY(var(--m-rise)); } to { opacity: 1; transform: none; } }
+  @keyframes m-wipe { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-settle] { animation: m-settle var(--m-dur-hero-img) var(--m-ease-out) both; }
+    [data-seq] {
+      animation: m-rise var(--m-dur-hero) var(--m-ease-out) both;
+      animation-delay: calc(var(--seq, 0) * var(--m-seq-step) + var(--m-seq-offset));
+    }
+    [data-seq='wipe'], [data-seq][data-wipe] { animation-name: m-wipe; animation-duration: 640ms; }
+  }
+
+  /* ── 3c. Scroll reveal — hidden only when JS is confirmed running ───── */
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-reveal] {
+      opacity: 0; transform: translateY(var(--m-rise));
+      transition: opacity var(--m-dur-reveal) var(--m-ease-out), transform var(--m-dur-reveal) var(--m-ease-out);
+      transition-delay: calc(var(--i, 0) * var(--m-stagger));
+    }
+    .js [data-reveal].is-in { opacity: 1; transform: none; }
+  }
+
+  /* ── 3d. Drawn connector line (steps / timelines) ───────────────────── */
+  .m-draw { position: relative; height: 1px; background: var(--m-line); }
+  .m-draw::after { content: ''; position: absolute; inset: 0; background: var(--m-accent); transform-origin: left; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .m-draw::after { transform: scaleX(0); transition: transform var(--m-dur-draw) var(--m-ease-in-out) 200ms; }
+    .js .is-in .m-draw::after, .js .m-draw.is-in::after { transform: scaleX(1); }
+  }
+
+  /* ── 3e. Sticky header surface ──────────────────────────────────────── */
+  .m-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--m-header-h);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--m-surface) 72%, transparent), transparent);
+    border-bottom: 1px solid transparent;
+    transition: background-color var(--m-dur-surface) var(--m-ease-out), border-color var(--m-dur-surface) var(--m-ease-out);
+  }
+  .m-header.is-scrolled {
+    background: color-mix(in srgb, var(--m-surface) 94%, transparent);
+    border-bottom-color: var(--m-line);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+
+  /* ── 3f. Nav link — underline grows from the left ───────────────────── */
+  .m-nav-link {
+    position: relative; display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--m-fg-mute); transition: color var(--m-dur-fast);
+  }
+  .m-nav-link::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 2px; background: var(--m-accent);
+    transform: scaleX(0); transform-origin: left; transition: transform var(--m-dur-ui) var(--m-ease-out);
+  }
+  .m-nav-link:hover, .m-nav-link:focus-visible, .m-nav-link[aria-current='true'] { color: var(--m-fg); }
+  .m-nav-link:hover::after, .m-nav-link:focus-visible::after, .m-nav-link[aria-current='true']::after { transform: scaleX(1); }
+
+  /* ── 3g. Buttons — lift on hover, settle on press ───────────────────── */
+  .m-btn {
+    --y: 0px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 48px; padding: 0 24px; border-radius: 2px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    transform: translateY(var(--y));
+    transition: background-color var(--m-dur-fast) var(--m-ease-out), color var(--m-dur-fast) var(--m-ease-out),
+      border-color var(--m-dur-fast) var(--m-ease-out), transform var(--m-dur-fast) var(--m-ease-out),
+      box-shadow var(--m-dur-fast) var(--m-ease-out);
+  }
+  .m-btn--lg { min-height: 56px; padding: 0 30px; }
+  .m-arrow { transition: transform var(--m-dur-fast) var(--m-ease-out); flex: none; }
+
+  .m-btn--primary { background: var(--m-accent); color: var(--m-on-accent); }
+  .m-btn--primary:hover, .m-btn--primary:focus-visible {
+    background: var(--m-accent-hover); --y: var(--m-lift);
+    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--m-accent) 70%, transparent);
+  }
+  .m-btn--primary:hover .m-arrow, .m-btn--primary:focus-visible .m-arrow { transform: translateX(4px); }
+  .m-btn--primary:active { background: var(--m-accent-press); --y: 0px; box-shadow: none; }
+
+  .m-btn--outline { border: 1px solid color-mix(in srgb, var(--m-fg) 40%, transparent); color: var(--m-fg); }
+  .m-btn--outline:hover, .m-btn--outline:focus-visible { border-color: var(--m-fg); background: color-mix(in srgb, var(--m-fg) 6%, transparent); --y: -1px; }
+  .m-btn--outline:active { --y: 0px; background: color-mix(in srgb, var(--m-fg) 10%, transparent); }
+
+  /* ── 3h. Text link — dim rule at rest, full rule draws on hover ─────── */
+  .m-link {
+    display: inline-flex; align-items: center; gap: 8px; padding-bottom: 3px; font-weight: 600; color: var(--m-fg);
+    background-image: linear-gradient(currentColor, currentColor),
+      linear-gradient(color-mix(in srgb, currentColor 35%, transparent), color-mix(in srgb, currentColor 35%, transparent));
+    background-size: 0% 1px, 100% 1px; background-position: 0 100%, 0 100%; background-repeat: no-repeat;
+    transition: background-size var(--m-dur-ui) var(--m-ease-out), color var(--m-dur-fast);
+  }
+  .m-link:hover, .m-link:focus-visible { background-size: 100% 1px, 100% 1px; }
+  .m-link:hover .m-arrow, .m-link:focus-visible .m-arrow { transform: translateX(3px); }
+
+  /* ── 3i. Burger → X morph ───────────────────────────────────────────── */
+  .m-burger { width: 48px; height: 48px; display: grid; place-items: center; }
+  .m-burger .m-bars { position: relative; width: 22px; height: 14px; }
+  .m-burger .m-bars span {
+    position: absolute; left: 0; width: 100%; height: 2px; background: var(--m-fg);
+    transition: transform var(--m-dur-ui) var(--m-ease-out), opacity 160ms;
+  }
+  .m-burger .m-bars span:nth-child(1) { top: 0; }
+  .m-burger .m-bars span:nth-child(2) { top: 6px; }
+  .m-burger .m-bars span:nth-child(3) { top: 12px; }
+  .m-burger[aria-expanded='true'] .m-bars span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .m-burger[aria-expanded='true'] .m-bars span:nth-child(2) { opacity: 0; }
+  .m-burger[aria-expanded='true'] .m-bars span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+  /* ── 3j. Mobile menu — fade + 12px drop, visibility delayed on exit ─── */
+  .m-menu {
+    position: fixed; inset: var(--m-header-h) 0 0 0; z-index: 49; overflow-y: auto;
+    background: var(--m-surface-raised); border-top: 1px solid var(--m-line);
+    opacity: 0; transform: translateY(-12px); visibility: hidden;
+    transition: opacity 200ms var(--m-ease-out), transform 240ms var(--m-ease-out), visibility 0s linear 240ms;
+  }
+  .m-menu.is-open { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  .m-menu-link .m-arrow { color: var(--m-accent); }
+  .m-menu-link:hover .m-arrow, .m-menu-link:focus-visible .m-arrow { transform: translateX(4px); }
+  body.m-locked { overflow: hidden; }
+
+  /* ── 3k. Interactive list row (menus, services, listings) ───────────── */
+  .m-row { position: relative; display: block; border-bottom: 1px solid var(--m-line); transition: background-color var(--m-dur-fast) var(--m-ease-out); }
+  .m-row::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--m-accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 320ms var(--m-ease-out);
+  }
+  .m-row:hover::before, .m-row:focus-visible::before { transform: scaleX(1); }
+  .m-row:hover, .m-row:focus-visible { background: color-mix(in srgb, var(--m-fg) 2.5%, transparent); }
+  .m-row:focus-visible { outline-offset: -2px; }
+  .m-row .m-row-title { display: inline-block; transition: transform var(--m-dur-surface) var(--m-ease-out); }
+  .m-row:hover .m-row-title, .m-row:focus-visible .m-row-title { transform: translateX(6px); }
+  .m-row .m-row-go {
+    width: 48px; height: 48px; border: 1px solid var(--m-line); border-radius: 999px; display: grid; place-items: center;
+    transition: background-color var(--m-dur-fast), border-color var(--m-dur-fast), color var(--m-dur-fast), transform var(--m-dur-fast) var(--m-ease-out);
+  }
+  .m-row:hover .m-row-go, .m-row:focus-visible .m-row-go { background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); transform: translateX(2px); }
+
+  /* ── 3l. Image tile — fixed frame, gentle zoom on real hover only ───── */
+  .m-tile { position: relative; overflow: hidden; }
+  .m-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--m-dur-image) var(--m-ease-out); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .m-tile:hover img, .m-tile:focus-within img { transform: scale(var(--m-zoom)); }
+  }
+
+  /* ── 3m. Read more — clamp with fade mask, height expands ───────────── */
+  .m-expand { position: relative; overflow: hidden; transition: max-height var(--m-dur-expand) var(--m-ease-out); }
+  .m-expand::after {
+    content: ''; position: absolute; inset: auto 0 0 0; height: 2.4em; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, var(--m-expand-bg, var(--m-surface)));
+    transition: opacity 200ms;
+  }
+  .m-expand.is-open::after { opacity: 0; }
+
+  /* ── 3n. Accordion on native <details> ──────────────────────────────── */
+  .m-acc summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; cursor: pointer; }
+  .m-acc summary::-webkit-details-marker { display: none; }
+  .m-acc::details-content { block-size: 0; overflow: clip; transition: block-size var(--m-dur-panel) var(--m-ease-out), content-visibility var(--m-dur-panel) allow-discrete; }
+  .m-acc[open]::details-content { block-size: auto; }
+  @supports not selector(::details-content) {
+    .m-acc[open] > :not(summary) { animation: m-rise var(--m-dur-panel) var(--m-ease-out); }
+  }
+  .m-plus {
+    position: relative; flex: none; width: 40px; height: 40px; border: 1px solid var(--m-line); border-radius: 999px;
+    transition: transform 240ms var(--m-ease-out), border-color var(--m-dur-fast), background-color var(--m-dur-fast);
+  }
+  .m-plus::before, .m-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; background: currentColor; translate: -50% -50%; }
+  .m-plus::after { rotate: 90deg; }
+  .m-acc[open] .m-plus { transform: rotate(45deg); background: var(--m-accent); border-color: var(--m-accent); color: var(--m-on-accent); }
+
+  /* ── 3o. Reduced motion — content static, feedback instant ──────────── */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+    .m-btn, .m-row .m-row-title, .m-row .m-row-go { transform: none !important; }
+    .m-acc::details-content { transition: none; }
+  }
+}

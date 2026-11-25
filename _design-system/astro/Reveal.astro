@@ -1,0 +1,11 @@
+---
+/**
+ * Scroll-reveal wrapper.
+ *   <Reveal>…</Reveal>                     one element
+ *   <Reveal i={2}>…</Reveal>               delayed 2 × stagger
+ *   <Reveal as="ul" group>…<li/>…</Reveal> children auto-staggered (needs initStagger)
+ */
+const { as: Tag = 'div', i, group = false, class: cls, ...rest } = Astro.props;
+const attrs = group ? { 'data-stagger': '1' } : { 'data-reveal': '' };
+---
+<Tag class={cls} style={i != null ? `--i:${i}` : undefined} {...attrs} {...rest}><slot /></Tag>

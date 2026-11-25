@@ -1,0 +1,64 @@
+---
+import '@fontsource/barlow-condensed/latin-800.css';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource/kaushan-script/latin-400.css';
+import '../styles/global.css';
+import { site } from '../config/site';
+
+const title = 'Twisted Blade Barbershop | Haircuts & Fades in Arnold, MO';
+const description =
+  'Twisted Blade Barbershop in Arnold, MO offers haircuts, fades, and beard trims. Explore services, see recent cuts, and book your next appointment.';
+const base = site.url?.replace(/\/$/, '');
+const ogImage = base ? `${base}/og-image.jpg` : '/og-image.jpg';
+
+// LocalBusiness data uses confirmed fields only — unconfirmed (null) values are omitted.
+const ld: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'HairSalon',
+  name: site.name,
+  address: {
+    '@type': 'PostalAddress',
+    ...(site.address.street && { streetAddress: site.address.street }),
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    ...(site.address.postalCode && { postalCode: site.address.postalCode }),
+    addressCountry: 'US',
+  },
+  ...(base && { url: base + '/', image: ogImage }),
+  ...(site.phone && { telephone: site.phone.tel }),
+  ...(site.googleProfileUrl && { hasMap: site.googleProfileUrl }),
+  ...(site.socials.length && { sameAs: site.socials.map((s) => s.url) }),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {base && <link rel="canonical" href={base + '/'} />}
+    <meta name="theme-color" content="#090909" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Twisted Blade Barbershop logo — Arnold, MO" />
+    {base && <meta property="og:url" content={base + '/'} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <slot />
+  </body>
+</html>

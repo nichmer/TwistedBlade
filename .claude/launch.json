@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "twisted-blade",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 5191
+    },
+    {
+      "name": "motion-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "_design-system/demo/serve.mjs"
+      ],
+      "port": 5192
+    }
+  ]
+}

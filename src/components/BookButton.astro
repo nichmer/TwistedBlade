@@ -1,0 +1,9 @@
+---
+import Arrow from './Arrow.astro';
+import { bookingHref, linkAttrs } from '../config/site';
+const { size = 'md', label = 'Book an Appointment', class: cls = '', href } = Astro.props;
+const url = bookingHref(href);
+---
+<a href={url} {...linkAttrs(url)} class:list={['btn btn-red', size === 'lg' && 'btn-lg', cls]} data-book>
+  <span>{label}</span><Arrow />
+</a>
