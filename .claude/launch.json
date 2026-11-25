@@ -17,6 +17,17 @@
         "_design-system/demo/serve.mjs"
       ],
       "port": 5192
+    },
+    {
+      "name": "wwd-starter",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "../WWD STARTER"
+      ],
+      "port": 5195
     }
   ]
 }
