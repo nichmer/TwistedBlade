@@ -5,34 +5,34 @@ import BookButton from './BookButton.astro';
 import { site, directionsHref } from '../config/site';
 const a = site.address;
 ---
-<section id="visit" class="section relative overflow-hidden" aria-labelledby="visit-title">
+<section id="visit" class="section glass-stage" aria-labelledby="visit-title">
   <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-px bg-line"></div>
-  <div class="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
+  <div class="wrap grid gap-8 md:gap-14 lg:grid-cols-12 lg:gap-16">
     <div class="lg:col-span-7">
       <p class="eyebrow" data-reveal>Visit &amp; Book</p>
-      <h2 id="visit-title" class="display mt-6 text-[clamp(3.5rem,1.8rem+7vw,8rem)] leading-[0.86]" data-reveal style="--i:1">
+      <h2 id="visit-title" class="display mt-4 md:mt-6 text-[clamp(3.5rem,1.8rem+7vw,8rem)] leading-[0.86]" data-reveal style="--i:1">
         <span class="block">Your Chair Is</span>{' '}
         <span class="script mt-1 block -rotate-3 text-[1.04em] leading-[0.95] text-red-bright">waiting.</span>
       </h2>
-      <p class="lede mt-8" data-reveal style="--i:2">Pick your service, grab a time, and we’ll see you at Twisted Blade in Arnold.</p>
-      <div class="mt-9" data-reveal style="--i:3"><BookButton size="lg" /></div>
+      <p class="lede mt-5 md:mt-8" data-reveal style="--i:2">Pick your service, grab a time, and we’ll see you at Twisted Blade in Arnold.</p>
+      <div class="mt-6 md:mt-9" data-reveal style="--i:3"><BookButton size="lg" /></div>
     </div>
 
-    <dl class="self-end border-t border-line lg:col-span-5" data-reveal style="--i:2">
-      <div class="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line py-6">
+    <dl class="glass glass-list self-end px-4 md:px-7 lg:col-span-5" data-reveal style="--i:2">
+      <div class="grid grid-cols-[5.5rem_1fr] md:grid-cols-[6.5rem_1fr] gap-4 border-b border-white/10 py-4 last:border-b-0 md:py-6">
         <dt class="pt-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-mute">Address</dt>
         <dd>
           <address class="not-italic">
             {a.street ? <span class="block">{a.street}</span> : <Tbd label="Street address" />}
             <span class="mt-1 block">{a.city}, {a.region} {a.postalCode ?? ''}</span>
           </address>
-          <a href={directionsHref()} target="_blank" rel="noopener" class="tlink mt-3 min-h-11 text-sm">Get Directions <Arrow size={14} /></a>
+          <a href={directionsHref()} target="_blank" rel="noopener" class="tlink mt-1 md:mt-3 min-h-11 text-sm">Get Directions <Arrow size={14} /></a>
         </dd>
       </div>
-      <div class="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line py-6">
+      <div class="grid grid-cols-[5.5rem_1fr] md:grid-cols-[6.5rem_1fr] gap-4 border-b border-white/10 py-4 last:border-b-0 md:py-6">
         <dt class="pt-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-mute">Hours</dt>
         <dd>
-          <ul class="space-y-1.5 text-[0.9375rem]" role="list">
+          <ul class="space-y-1 text-[0.9375rem] md:space-y-1.5" role="list">
             {site.hours.map((h) => (
               <li class="flex justify-between gap-4">
                 <span class="text-mute">{h.days}</span>
@@ -42,7 +42,7 @@ const a = site.address;
           </ul>
         </dd>
       </div>
-      <div class="grid grid-cols-[6.5rem_1fr] items-center gap-4 border-b border-line py-6">
+      <div class="grid grid-cols-[5.5rem_1fr] md:grid-cols-[6.5rem_1fr] items-center gap-4 border-b border-white/10 py-4 last:border-b-0 md:py-6">
         <dt class="text-xs font-semibold uppercase tracking-[0.18em] text-mute">Call</dt>
         <dd>
           {site.phone ? (

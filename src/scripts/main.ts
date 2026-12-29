@@ -81,7 +81,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-review-toggle]').forEach((to
   });
 });
 
-/* ── Reviews carousel ──────────────────────────────────
+/* ── Carousels (gallery + reviews) ──────────────────────────────────
    Native scroll-snap track (swipe works without JS) + auto-advance.
    Pauses on hover, keyboard focus, an expanded review, hidden tab, or off-screen.
    Pause/Play button for WCAG 2.2.2; reduced motion starts paused. */
@@ -98,7 +98,13 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
   const holds = new Set<string>();
   let timer: number | undefined;
 
-  const visible = () => Math.max(1, Math.round(track.clientWidth / slides[0].offsetWidth));
+  // Whole slides that fit; a slide peeking in at the edge doesn't count.
+  const visible = () => {
+    const cs = getComputedStyle(track);
+    const gap = parseFloat(cs.columnGap) || 0;
+    const inner = track.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return Math.max(1, Math.floor((inner + gap + 2) / (slides[0].offsetWidth + gap)));
+  };
   const maxIndex = () => Math.max(0, slides.length - visible());
 
   const renderDots = () => {
@@ -109,7 +115,7 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'rv-dot';
-        b.setAttribute('aria-label', `Show review ${i + 1}`);
+        b.setAttribute('aria-label', `Show ${root.dataset.item || 'review'} ${i + 1}`);
         b.addEventListener('click', () => { go(i); restart(); });
         dotsWrap.appendChild(b);
       }
@@ -155,8 +161,12 @@ document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
   // Keyboard focus pauses (WCAG 2.2.2); a mouse click inside shouldn't stop it indefinitely.
   root.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); });
   root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) hold('focus', false); });
-  track.addEventListener('pointerdown', () => hold('touch', true));
-  track.addEventListener('pointerup', () => setTimeout(() => hold('touch', false), interval));
+  let touchEnd: number | undefined;
+  track.addEventListener('pointerdown', () => { clearTimeout(touchEnd); hold('touch', true); });
+  // A native swipe ends in pointercancel, not pointerup, so listen for both.
+  const release = () => { clearTimeout(touchEnd); touchEnd = window.setTimeout(() => hold('touch', false), interval); };
+  track.addEventListener('pointerup', release);
+  track.addEventListener('pointercancel', release);
   document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
   root.addEventListener('click', (e) => {
     const t = (e.target as HTMLElement).closest('[data-review-toggle]');

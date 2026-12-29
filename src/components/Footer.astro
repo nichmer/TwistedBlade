@@ -7,24 +7,24 @@ const year = new Date().getFullYear();
 const a = site.address;
 const open = site.hours.filter((h) => h.time);
 ---
-<footer class="on-red bg-red pb-10 pt-14 text-ink md:pt-20">
+<footer class="on-red bg-red pb-7 pt-10 text-ink md:pb-10 md:pt-20">
   <div class="wrap">
-    <div class="grid gap-10 md:grid-cols-12">
-      <div class="md:col-span-4">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-7 md:grid-cols-12 md:gap-10">
+      <div class="col-span-2 md:col-span-4">
         <a href="#top" class="inline-flex rounded-sm" aria-label="Twisted Blade Barbershop — back to top"><Logo dark /></a>
-        <p class="mt-5 max-w-xs text-sm text-ink">Haircuts, fades, and beard trims in Arnold, Missouri.</p>
+        <p class="mt-3 max-w-xs text-sm md:mt-5 text-ink">Haircuts, fades, and beard trims in Arnold, Missouri.</p>
       </div>
 
       <nav aria-label="Footer" class="md:col-span-2">
         <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink">Explore</h2>
-        <ul class="mt-4 space-y-1" role="list">
+        <ul class="mt-2 md:mt-4 md:space-y-1" role="list">
           {navLinks.map((l) => <li><a href={l.href} class="nav-link !h-9">{l.label}</a></li>)}
         </ul>
       </nav>
 
       <div class="text-sm md:col-span-3">
         <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink">Find Us</h2>
-        <address class="mt-4 not-italic leading-relaxed text-ink">
+        <address class="mt-3 md:mt-4 not-italic leading-relaxed text-ink">
           {a.street ? <span class="block">{a.street}</span> : <Tbd label="Street address" />}
           <span class="block">{a.city}, {a.region} {a.postalCode ?? ''}</span>
         </address>
@@ -34,24 +34,24 @@ const open = site.hours.filter((h) => h.time);
         </p>
       </div>
 
-      <div class="text-sm md:col-span-3">
+      <div class="col-span-2 text-sm md:col-span-3">
         <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink">Hours</h2>
         {open.length ? (
           <ul class="mt-4 space-y-1 text-ink" role="list">
             {open.map((h) => <li class="flex justify-between gap-4"><span>{h.days}</span><span class="tabular-nums">{h.time}</span></li>)}
           </ul>
         ) : (
-          <p class="mt-4"><Tbd label="Hours to be confirmed" /></p>
+          <p class="mt-3 md:mt-4"><Tbd label="Hours to be confirmed" /></p>
         )}
         {site.socials.length > 0 && (
-          <ul class="mt-6 flex flex-wrap gap-x-5" role="list">
+          <ul class="mt-2 flex flex-wrap gap-x-5 md:mt-6" role="list">
             {site.socials.map((s) => <li><a href={s.url} {...linkAttrs(s.url)} class="nav-link">{s.label}</a></li>)}
           </ul>
         )}
       </div>
     </div>
 
-    <div class="mt-14 flex flex-col gap-3 border-t border-ink/25 pt-6 text-xs text-ink sm:flex-row sm:items-center sm:justify-between">
+    <div class="mt-7 flex flex-col gap-3 border-t border-ink/25 pt-5 md:mt-14 md:pt-6 text-xs text-ink sm:flex-row sm:items-center sm:justify-between">
       <p>© {year} Twisted Blade Barbershop · Arnold, MO</p>
       {site.privacyPolicyUrl && <a href={site.privacyPolicyUrl} class="nav-link !h-8 !text-xs">Privacy Policy</a>}
     </div>

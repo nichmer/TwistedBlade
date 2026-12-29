@@ -4,17 +4,17 @@ import Tbd from './Tbd.astro';
 import { services } from '../data/content';
 import { bookingHref, linkAttrs } from '../config/site';
 ---
-<section id="services" class="section" aria-labelledby="services-title">
+<section id="services" class="section glass-stage" aria-labelledby="services-title">
   <div class="wrap">
-    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-3 md:flex-row md:gap-6 md:items-end md:justify-between">
       <div>
         <p class="eyebrow" data-reveal>The Menu</p>
-        <h2 id="services-title" class="display h-section mt-5" data-reveal style="--i:1">Find Your Cut.</h2>
+        <h2 id="services-title" class="display h-section mt-3 md:mt-5" data-reveal style="--i:1">Find Your Cut.</h2>
       </div>
       <p class="max-w-xs text-mute" data-reveal style="--i:2">Tap any service to book it. <Tbd label="Provisional menu — confirm services, prices & times" /></p>
     </div>
 
-    <ul class="mt-12 border-t border-line md:mt-16" role="list">
+    <ul class="glass glass-list mt-6 md:mt-12" role="list">
       {services.map((s, i) => {
         const href = bookingHref(s.bookingUrl);
         return (
