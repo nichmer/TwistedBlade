@@ -39,7 +39,7 @@ Any value left `null` renders as a yellow dashed **[placeholder]** on the page. 
 ## Images
 
 - **Hero:** save the red barber chair photo as `src/assets/hero/hero-chair.jpg` (2000px+ wide). For a tighter phone crop, add `hero-chair-mobile.jpg` (portrait). Both are picked up automatically and converted to responsive WebP.
-- **Gallery:** six slots. The first (`feature.jpg`) is the large image. Use the filenames in `content.ts` and write an `alt` describing what each photo shows.
+- **Gallery:** drop photos (portrait 4:5) in `src/assets/gallery/` and list them in `content.ts` with an `alt` describing each one. The current three are crops from Google Maps screenshots; swap in the shop's originals when available.
 - **Logo:** the beard-and-brow mark is in `src/assets/brand/`. `node scripts/brand-assets.mjs "$PWD"` regenerates the reversed logo, favicons and `public/og-image.jpg` from `logo-source-black.png`. If the shop has an official wordmark or a vector logo, swap it in.
 - **Brush script:** *Kaushan Script* is a stand-in. If the shop has its own brush font, add the `.woff2` and change `--font-script` in `global.css`.
 
@@ -75,7 +75,7 @@ Only one source renders at a time. The Reviews section and its nav link stay hid
 - [ ] Google Business Profile URL (directions + reviews link)
 - [ ] Reviews source (widget embed or real reviews)
 - [ ] Red barber chair hero photo (+ optional mobile crop)
-- [ ] Six gallery photos of real work, with alt text
+- [ ] Original gallery photo files + the shop's OK to use them (current ones are screenshot crops)
 - [ ] Barber names, bios, headshots (optional section)
 - [ ] Shop facts for the About section
 - [ ] FAQ answers: walk-ins, choosing a barber, pricing, rescheduling policy

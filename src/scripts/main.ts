@@ -80,3 +80,109 @@ document.querySelectorAll<HTMLButtonElement>('[data-review-toggle]').forEach((to
     body.style.maxHeight = open ? body.scrollHeight + 'px' : collapsed;
   });
 });
+
+/* ── Reviews carousel ──────────────────────────────────
+   Native scroll-snap track (swipe works without JS) + auto-advance.
+   Pauses on hover, keyboard focus, an expanded review, hidden tab, or off-screen.
+   Pause/Play button for WCAG 2.2.2; reduced motion starts paused. */
+document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+  const track = root.querySelector<HTMLElement>('[data-track]')!;
+  const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+  const dotsWrap = root.querySelector<HTMLElement>('[data-dots]')!;
+  const playBtn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+  const interval = Number(root.dataset.interval) || 6000;
+  if (slides.length < 2) { root.querySelector('[data-prev]')?.closest('div')?.setAttribute('hidden', ''); return; }
+
+  let index = 0;
+  let userPaused = reduceMotion.matches;
+  const holds = new Set<string>();
+  let timer: number | undefined;
+
+  const visible = () => Math.max(1, Math.round(track.clientWidth / slides[0].offsetWidth));
+  const maxIndex = () => Math.max(0, slides.length - visible());
+
+  const renderDots = () => {
+    const count = maxIndex() + 1;
+    if (dotsWrap.children.length !== count) {
+      dotsWrap.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rv-dot';
+        b.setAttribute('aria-label', `Show review ${i + 1}`);
+        b.addEventListener('click', () => { go(i); restart(); });
+        dotsWrap.appendChild(b);
+      }
+    }
+    [...dotsWrap.children].forEach((d, i) => {
+      // Re-trigger the progress fill animation on the active dot.
+      d.removeAttribute('aria-current');
+      if (i === index) { void (d as HTMLElement).offsetWidth; d.setAttribute('aria-current', 'true'); }
+    });
+  };
+
+  const go = (i: number) => {
+    const max = maxIndex();
+    index = i > max ? 0 : i < 0 ? max : i;
+    track.scrollTo({ left: slides[index].offsetLeft - slides[0].offsetLeft });
+    renderDots();
+  };
+
+  const playing = () => !userPaused && holds.size === 0;
+  const sync = () => {
+    clearInterval(timer);
+    root.classList.toggle('is-playing', playing());
+    track.setAttribute('aria-live', playing() ? 'off' : 'polite');
+    if (playing()) timer = window.setInterval(() => go(index + 1), interval);
+  };
+  const restart = () => { renderDots(); sync(); };
+  const hold = (k: string, on: boolean) => { on ? holds.add(k) : holds.delete(k); sync(); if (!on) renderDots(); };
+
+  const setPaused = (p: boolean) => {
+    userPaused = p;
+    playBtn.setAttribute('aria-label', p ? 'Play automatic scrolling' : 'Pause automatic scrolling');
+    playBtn.querySelector('[data-icon-pause]')!.toggleAttribute('hidden', p);
+    playBtn.querySelector('[data-icon-play]')!.toggleAttribute('hidden', !p);
+    restart();
+  };
+
+  playBtn.addEventListener('click', () => setPaused(!userPaused));
+  root.querySelector('[data-prev]')!.addEventListener('click', () => { go(index - 1); restart(); });
+  root.querySelector('[data-next]')!.addEventListener('click', () => { go(index + 1); restart(); });
+
+  root.addEventListener('mouseenter', () => hold('hover', true));
+  root.addEventListener('mouseleave', () => hold('hover', false));
+  // Keyboard focus pauses (WCAG 2.2.2); a mouse click inside shouldn't stop it indefinitely.
+  root.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).matches(':focus-visible')) hold('focus', true); });
+  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) hold('focus', false); });
+  track.addEventListener('pointerdown', () => hold('touch', true));
+  track.addEventListener('pointerup', () => setTimeout(() => hold('touch', false), interval));
+  document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+  root.addEventListener('click', (e) => {
+    const t = (e.target as HTMLElement).closest('[data-review-toggle]');
+    if (t) setTimeout(() => hold('expanded', !!root.querySelector('[data-review-toggle][aria-expanded="true"]')));
+  });
+
+  // Keep index in sync with manual swipes / scrolls.
+  let scrollEnd: number | undefined;
+  track.addEventListener('scroll', () => {
+    clearTimeout(scrollEnd);
+    scrollEnd = window.setTimeout(() => {
+      const x = track.scrollLeft;
+      let nearest = 0;
+      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - slides[0].offsetLeft - x) < Math.abs(slides[nearest].offsetLeft - slides[0].offsetLeft - x)) nearest = i; });
+      const i = Math.min(nearest, maxIndex());
+      if (i !== index) { index = i; restart(); }
+    }, 120);
+  }, { passive: true });
+
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+  });
+
+  new IntersectionObserver(([e]) => hold('offscreen', !e.isIntersecting), { threshold: 0.25 }).observe(root);
+  window.addEventListener('resize', () => { index = Math.min(index, maxIndex()); renderDots(); });
+
+  setPaused(userPaused);
+});

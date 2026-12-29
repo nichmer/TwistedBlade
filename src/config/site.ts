@@ -55,7 +55,7 @@ export const site = {
   ] as Hours[],
 
   /** Confirmed social profiles only. Empty = hidden. e.g. { label: 'Instagram', url: '…' } */
-  socials: [] as Social[],
+  socials: [{ label: 'Facebook', url: 'https://www.facebook.com/TwistedBladeBarberShop/' }] as Social[],
 
   /** Optional privacy policy page. Null = link hidden. */
   privacyPolicyUrl: null as string | null,
@@ -67,7 +67,7 @@ export const site = {
    *   'manual' → fill in src/data/reviews.json
    * The section stays hidden until the chosen source actually has content.
    */
-  reviewsSource: 'none' as 'none' | 'widget' | 'manual',
+  reviewsSource: 'manual' as 'none' | 'widget' | 'manual',
 
   /** Paste the full embed snippet from your reviews widget provider (Elfsight, Trustindex, etc.). */
   reviewsWidgetEmbed: '',

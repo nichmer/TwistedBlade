@@ -1,5 +1,53 @@
 {
-  "overallRating": null,
-  "totalReviewCount": null,
-  "reviews": []
+  "overallRating": 4.6,
+  "totalReviewCount": 276,
+  "otherSources": [
+    {
+      "source": "Facebook",
+      "rating": 5,
+      "count": 94,
+      "countLabel": "votes",
+      "url": "https://www.facebook.com/TwistedBladeBarberShop/"
+    }
+  ],
+  "reviews": [
+    {
+      "author": "Walt Chapman",
+      "badge": "Local Guide · 35 reviews · 9 photos",
+      "rating": null,
+      "text": "Best barber in the area. Walk ins are accepted but Call ahead as they are often busy.",
+      "truncated": true
+    },
+    {
+      "author": "Craig",
+      "rating": null,
+      "text": "Called and got a appointment, got me in at a time that worked with my schedule. David was my barber and he knows what he is doing. I have had him before he doesn't disappoint!",
+      "truncated": true,
+      "badge": "4 reviews"
+    },
+    {
+      "author": "James Baker",
+      "badge": "Local Guide · 319 reviews · 2,027 photos",
+      "rating": null,
+      "text": "Sierra rocks and always does a great job! So great that we now have to drive almost 40 minutes in the opposite direction of where we normally shop on Saturdays but she is worth it. She cuts me and my wife's hair which means can she not only barbers my head but she can also cut ethnic hair (my wife is African American and keeps her hair very short). Also, this shop is crazy cool AND offers complimentary beer!! Hell yes!!"
+    }
+  ],
+  "topics": [
+    {
+      "label": "beard-friendly",
+      "count": 33
+    },
+    {
+      "label": "beard trim",
+      "count": 23
+    },
+    {
+      "label": "kids haircuts",
+      "count": 3
+    },
+    {
+      "label": "oldschool barbering approach",
+      "count": 2
+    }
+  ]
 }

@@ -6,17 +6,9 @@ import { gallery } from '../data/content';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const fileFor = (name: string) => Object.entries(files).find(([p]) => p.endsWith('/' + name))?.[1].default;
 
-// Layout per slot: [mobile classes, desktop classes]
-const layout = [
-  'col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:col-span-2 lg:row-span-2 lg:aspect-auto',
-  'aspect-square',
-  'aspect-square',
-  'aspect-square',
-  'aspect-square',
-  'col-span-2 aspect-[16/10] lg:col-span-1 lg:aspect-square',
-];
+const photos = gallery.map((g) => ({ ...g, img: fileFor(g.file) })).filter((g) => g.img);
 ---
-<section id="gallery" class="section bg-charcoal" aria-labelledby="gallery-title">
+<section id="gallery" class="section border-t border-line bg-charcoal" aria-labelledby="gallery-title">
   <div class="wrap">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
@@ -26,31 +18,21 @@ const layout = [
       <p class="max-w-xs text-mute" data-reveal style="--i:2">Real cuts, fades, and beard work from Twisted Blade in Arnold.</p>
     </div>
 
-    <ul class="mt-12 grid grid-cols-2 gap-2 md:mt-16 md:gap-3 lg:grid-cols-3" role="list">
-      {gallery.map((g, i) => {
-        const img = fileFor(g.file);
-        return (
-          <li class={`g-tile ${layout[i] ?? 'aspect-square'}`} data-reveal style={`--i:${i % 3}`}>
-            {img ? (
-              <Image
-                src={img}
-                alt={g.alt || g.needed}
-                widths={i === 0 ? [640, 960, 1280, 1600] : [400, 640, 900]}
-                sizes={i === 0 ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, 50vw'}
-                class="absolute inset-0"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              <div class="g-ph" data-placeholder>
-                <span class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-[#f0c869]">Photo needed</span>
-                <span class="text-sm leading-snug text-mute">{g.needed}</span>
-                <span class="hidden text-xs text-mute-dim sm:block">src/assets/gallery/{g.file}</span>
-              </div>
-            )}
-          </li>
-        );
-      })}
+    <!-- Phones: first photo full width, the rest in pairs. Larger screens: three across. -->
+    <ul class="mt-12 grid grid-cols-2 gap-2 sm:grid-cols-3 md:mt-16 md:gap-3" role="list">
+      {photos.map((g, i) => (
+        <li class:list={['g-tile aspect-[4/5]', i === 0 && 'col-span-2 sm:col-span-1']} data-reveal style={`--i:${i % 3}`}>
+          <Image
+            src={g.img!}
+            alt={g.alt}
+            widths={[400, 640, 900]}
+            sizes={i === 0 ? '(min-width: 640px) 33vw, 100vw' : '(min-width: 640px) 33vw, 50vw'}
+            class="absolute inset-0"
+            loading="lazy"
+            decoding="async"
+          />
+        </li>
+      ))}
     </ul>
   </div>
 </section>

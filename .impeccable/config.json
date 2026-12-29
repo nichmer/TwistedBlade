@@ -20,6 +20,12 @@
         ],
         "createdAt": "2026-11-25T22:19:56.178Z",
         "reason": "Claude triage: .m-expand max-height is the documented read-more exception (MOTION-SYSTEM.md 4.12); click-triggered, single element"
+      },
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-12-29T15:32:55.581Z",
+        "reason": "Claude triage: user asked for the reviews section to feel more like Google; Roboto is scoped to the .gr reviews panel only"
       }
     ]
   }

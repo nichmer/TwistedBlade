@@ -19,12 +19,6 @@ export const services: Service[] = [
   { name: 'Haircut & Beard', description: 'Take care of your cut and beard in one appointment.', price: null, duration: null, bookingUrl: null },
 ];
 
-export const steps = [
-  { title: 'Pick Your Service', body: 'Choose the cut or trim you’re after.' },
-  { title: 'Grab a Time', body: 'Find an available appointment that works for you.' },
-  { title: 'Take a Seat', body: 'Head to Twisted Blade for your appointment.' },
-];
-
 export type Faq = { q: string; a: string; draft: boolean };
 
 /** `draft: true` shows a visible "Needs confirmation" tag. Flip to false once the shop confirms. */
@@ -55,23 +49,15 @@ export type Barber = { name: string; title?: string; bio: string; photo: string 
 export const team: Barber[] = [];
 
 export type GalleryItem = {
-  /** Filename inside src/assets/gallery/ */
+  /** Filename inside src/assets/gallery/ (portrait 4:5 crops look best). */
   file: string;
   /** Describe what the photo actually shows. */
   alt: string;
-  /** Short label shown while the photo is missing. */
-  needed: string;
 };
 
-/**
- * Gallery slots, in layout order. The first slot is the large feature image.
- * Drop matching files into src/assets/gallery/ — missing files render as flagged placeholders.
- */
+/** Gallery photos, in layout order. To add one, drop the file in src/assets/gallery/ and list it here. */
 export const gallery: GalleryItem[] = [
-  { file: 'feature.jpg', alt: '', needed: 'Feature shot — a finished fade or cut, close up' },
-  { file: 'cut-01.jpg', alt: '', needed: 'Skin or low fade, side profile' },
-  { file: 'cut-02.jpg', alt: '', needed: 'Beard trim & line-up' },
-  { file: 'cut-03.jpg', alt: '', needed: 'Textured top / scissor cut' },
-  { file: 'cut-04.jpg', alt: '', needed: 'Detail — clippers, razor line, or finishing' },
-  { file: 'cut-05.jpg', alt: '', needed: 'Haircut & beard combo, finished' },
+  { file: 'beard-curly-mullet.jpg', alt: 'Side profile of a client with a full beard and a long, curly mullet' },
+  { file: 'goatee-side-part.jpg', alt: 'Smiling client with a combed-back cut, short faded sides, and a trimmed goatee' },
+  { file: 'short-mullet.jpg', alt: 'Client in the chair with a spiky short mullet and clean sides' },
 ];
